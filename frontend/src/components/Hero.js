@@ -323,7 +323,8 @@ function Hero() {
 
               {artPrints.map((art) => (
                 <Link
-                  to={`/product/${art.id}`}
+                 to={`/market`}
+                  // to={`/product/${art.id}`}
                   className="art-print-card"
                   key={art.id}
                   aria-label={`View ${art.name}`}
@@ -360,7 +361,8 @@ function Hero() {
 
               {digitalArtworks.map((art) => (
                 <Link
-                  to={`/product/${art.id}`}
+                to={`/market`}
+                  // to={`/product/${art.id}`}
                   className="digital-download-card"
                   key={art.id}
                   aria-label={`View ${art.name}`}
@@ -407,7 +409,8 @@ function Hero() {
   <div className="painting-slide" key={paintings[activePaintingIndex].id}>
 
     <Link
-      to={`/product/${paintings[activePaintingIndex].id}`}
+          to={`/market`}
+      // to={`/product/${paintings[activePaintingIndex].id}`}
       className="painting-card"
       aria-label={`View ${paintings[activePaintingIndex].name}`}
     >

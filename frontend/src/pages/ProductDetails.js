@@ -1,256 +1,308 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { Heart, ShoppingCart } from "lucide-react";
+import api from "../services/api";
 import "./ProductDetails.css";
-
-const productDetails = {
-  "black-unicorn": {
-    id: "black-unicorn",
-    name: "The Black Unicorn",
-    category: "Digital Art",
-    price: "10.99",
-    image: "/dp1.jpg",
-    description:
-      "This unique digital artwork features the map of Africa transformed into a powerful visual story symbolizing connection, life, and flow. It celebrates identity and culture. Rendered in rich earthy tones with contrasting ocean blues, this artwork blends abstract expression with cultural storytelling, making it a bold and meaningful addition to any space.",
-  },
-
-  "screaming-woman": {
-    id: "screaming-woman",
-    name: "Screaming Woman",
-    category: "Digital Art",
-    price: "10.99",
-    image: "/dp2.jpg",
-    description:
-      "Discover this expressive digital artwork from Joelyn Creations.",
-  },
-
-  "martini-glass": {
-    id: "martini-glass",
-    name: "Martini Glass",
-    category: "Digital Art",
-    price: "10.99",
-    image: "/dp3.jpg",
-    description:
-      "Discover this expressive digital artwork from Joelyn Creations.",
-  },
-  "meditating-woman": {
-    id: "meditating-woman",
-    name: "Meditating Woman",
-    category: "Digital Art",
-    price: "10.99",
-    image: "/dp4.jpg",
-    description:
-      "Discover this expressive digital artwork from Joelyn Creations.",
-  },
-   "afro-poetry": {
-    id: "afro-poetry",
-    name: "Afro Poetry",
-    category: "Art Prints",
-    price: "10.99",
-    image: "/ap1.jpg",
-    description:
-      "Discover this expressive digital artwork from Joelyn Creations.",
-  },
-    "african-wildlife": {
-    id: "african-wildlife",
-    name: "African Wildlife",
-    category: "Art Prints",
-    price: "10.99",
-    image: "/ap2.jpg",
-    description:
-      "Discover this expressive digital artwork from Joelyn Creations.",
-  },
-    "panther": {
-    id: "panther",
-    name: "Panther",
-    category: "Art Prints",
-    price: "10.99",
-    image: "/ap3.jpg",
-    description:
-      "Discover this expressive digital artwork from Joelyn Creations.",
-  },
-    "glass-sunset": {
-    id: "glass-sunset",
-    name: "Glass-sunset",
-    category: "Art Prints",
-    price: "10.99",
-    image: "/ap4.jpg",
-    description:
-      "Discover this expressive digital artwork from Joelyn Creations.",
-  },
-   "cake": {
-    id: "cake",
-    name: "Slice of Heaven",
-    category: "paintings",
-    price: "10.99",
-    image: "/pp1.jpg",
-    description:
-      "Discover this expressive digital artwork from Joelyn Creations.",
-  },
-   "mural": {
-    id: "mural",
-    name: "mural",
-    category: "paintings",
-    price: "10.99",
-    image: "/pp2.jpg",
-    description:
-      "Discover this expressive digital artwork from Joelyn Creations.",
-  },
-};
 
 function ProductDetails() {
   const { productId } = useParams();
   const navigate = useNavigate();
 
-  const product = productDetails[productId];
-
-const [isFavourite, setIsFavourite] = useState(() => {
-  try {
-    const saved = JSON.parse(localStorage.getItem("joelyn_wishlist") || "[]");
-    return Array.isArray(saved) && saved.some((item) => item.id === product?.id);
-  } catch {
-    return false;
-  }
-});
+  const [product, setProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [isFavourite, setIsFavourite] = useState(false);
   const [addedToCart, setAddedToCart] = useState(false);
+  const [cartError, setCartError] = useState("");
 
-  if (!product) {
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const fetchProduct = async () => {
+      try {
+        setLoading(true);
+        setError("");
+        setProduct(null);
+
+        const response = await api.get(
+          `/products/${productId}`,
+          { signal: controller.signal }
+        );
+
+        const data = response.data;
+
+        const fetchedProduct =
+          data.product ||
+          data.data?.product ||
+          data.data ||
+          data;
+
+        if (!fetchedProduct?.id) {
+          throw new Error("Product not found.");
+        }
+
+        const image = fetchedProduct.images?.[0]?.imageUrl || "";
+
+        setProduct({
+          ...fetchedProduct,
+          image,
+          price: Number(fetchedProduct.price),
+        });
+      } catch (error) {
+        if (error.name === "CanceledError") return;
+
+        setError(
+          error.response?.data?.message ||
+            error.message ||
+            "Unable to retrieve this artwork."
+        );
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchProduct();
+
+    return () => controller.abort();
+  }, [productId]);
+
+  useEffect(() => {
+    if (!product) return;
+
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem("joelyn_wishlist") || "[]"
+      );
+
+      setIsFavourite(
+        Array.isArray(saved) &&
+          saved.some((item) => item.id === product.id)
+      );
+    } catch {
+      setIsFavourite(false);
+    }
+  }, [product]);
+
+  const formatCurrency = (price, currency = "USD") => {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency,
+    }).format(Number(price));
+  };
+
+  const handleAddToCart = () => {
+    if (!product) return;
+
+    setCartError("");
+
+    if (
+      product.type === "PHYSICAL" &&
+      Number(product.stockQuantity ?? 0) <= 0
+    ) {
+      setCartError("This artwork is currently out of stock.");
+      return;
+    }
+
+    let existingCart = [];
+
+    try {
+      const savedCart = JSON.parse(
+        localStorage.getItem("joelyn_cart") || "[]"
+      );
+
+      existingCart = Array.isArray(savedCart) ? savedCart : [];
+    } catch {
+      existingCart = [];
+    }
+
+    const existingProduct = existingCart.find(
+      (item) => item.id === product.id && item.size === null
+    );
+
+    if (
+      existingProduct &&
+      product.type === "PHYSICAL" &&
+      Number(existingProduct.quantity) >= Number(product.stockQuantity)
+    ) {
+      setCartError("You cannot add more than the available stock.");
+      return;
+    }
+
+    let updatedCart;
+
+    if (existingProduct) {
+      updatedCart = existingCart.map((item) =>
+        item.cartItemId === existingProduct.cartItemId
+          ? {
+              ...item,
+              quantity: Number(item.quantity) + 1,
+            }
+          : item
+      );
+    } else {
+      updatedCart = [
+        ...existingCart,
+        {
+          ...product,
+          cartItemId: `${product.id}-${Date.now()}-${Math.random()
+            .toString(36)
+            .slice(2)}`,
+          price: Number(product.price),
+          quantity: 1,
+          size: null,
+        },
+      ];
+    }
+
+    localStorage.setItem(
+      "joelyn_cart",
+      JSON.stringify(updatedCart)
+    );
+
+    setAddedToCart(true);
+
+    setTimeout(() => {
+      setAddedToCart(false);
+    }, 2500);
+  };
+
+  const toggleWishlist = () => {
+    if (!product) return;
+
+    let currentWishlist = [];
+
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem("joelyn_wishlist") || "[]"
+      );
+
+      currentWishlist = Array.isArray(saved) ? saved : [];
+    } catch {
+      currentWishlist = [];
+    }
+
+    const alreadySaved = currentWishlist.some(
+      (item) => item.id === product.id
+    );
+
+    const updatedWishlist = alreadySaved
+      ? currentWishlist.filter((item) => item.id !== product.id)
+      : [
+          ...currentWishlist,
+          {
+            ...product,
+            price: Number(product.price),
+          },
+        ];
+
+    localStorage.setItem(
+      "joelyn_wishlist",
+      JSON.stringify(updatedWishlist)
+    );
+
+    setIsFavourite(!alreadySaved);
+  };
+
+  if (loading) {
+    return (
+      <main className="product-not-found">
+        <h2>Loading artwork...</h2>
+      </main>
+    );
+  }
+
+  if (error || !product) {
     return (
       <main className="product-not-found">
         <h2>Artwork not found</h2>
+        <p>{error || "This artwork is unavailable."}</p>
         <Link to="/market">Return to Market</Link>
       </main>
     );
   }
 
-const handleAddToCart = () => {
-  let existingCart = [];
+  const isOutOfStock =
+    product.type === "PHYSICAL" &&
+    Number(product.stockQuantity ?? 0) <= 0;
 
-  try {
-    const savedCart = JSON.parse(
-      localStorage.getItem("joelyn_cart") || "[]"
-    );
-
-    existingCart = Array.isArray(savedCart) ? savedCart : [];
-  } catch {
-    existingCart = [];
-  }
-
-  const existingProduct = existingCart.find(
-    (item) => item.id === product.id && item.size === null
-  );
-
-  let updatedCart;
-
-  if (existingProduct) {
-    updatedCart = existingCart.map((item) =>
-      item.cartItemId === existingProduct.cartItemId
-        ? {
-            ...item,
-            quantity: Number(item.quantity) + 1,
-          }
-        : item
-    );
-  } else {
-    updatedCart = [
-      ...existingCart,
-      {
-        ...product,
-        cartItemId: `${productId}-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-        price: Number(product.price),
-        quantity: 1,
-        size: null,
-      },
-    ];
-  }
-
-  localStorage.setItem("joelyn_cart", JSON.stringify(updatedCart));
-
-  setAddedToCart(true);
-
-  setTimeout(() => {
-    setAddedToCart(false);
-  }, 2500);
-};
-
-  const toggleWishlist = () => {
-  const saved = JSON.parse(localStorage.getItem("joelyn_wishlist") || "[]");
-  const currentWishlist = Array.isArray(saved) ? saved : [];
-
-  const alreadySaved = currentWishlist.some(
-    (item) => item.id === product.id
-  );
-
-  const updatedWishlist = alreadySaved
-    ? currentWishlist.filter((item) => item.id !== product.id)
-    : [
-        ...currentWishlist,
-        {
-          ...product,
-          price: Number(product.price),
-        },
-      ];
-
-  localStorage.setItem("joelyn_wishlist", JSON.stringify(updatedWishlist));
-  setIsFavourite(!alreadySaved);
-};
+  const categoryLabel = {
+    PAINTING: "Paintings",
+    ART_PRINT: "Art Prints",
+    DIGITAL_ART: "Digital Art",
+  };
 
   return (
-    <main className="product-details-page" style={{
-    backgroundImage: "url('/hero.png')",
-    backgroundSize: "cover",
-    backgroundPosition: "center",
-    backgroundRepeat: "no-repeat"
-  }}>
-
+    <main
+      className="product-details-page"
+      style={{
+        backgroundImage: "url('/hero.png')",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
+      }}
+    >
       <section className="product-details-container">
-          <div className="flex w-full justify-end mb-8 gap-8">
-           <button
-    type="button"
-    className="page-back-button"
-    onClick={() => window.history.back()}
-  >
-    ← Back
-  </button>
+        <div className="flex w-full justify-end mb-8 gap-8">
+          <button
+            type="button"
+            className="page-back-button"
+            onClick={() => window.history.back()}
+          >
+            ← Back
+          </button>
 
-  <Link to="/" className="page-home-button">
-    ⌂ Home
-  </Link>
+          <Link to="/" className="page-home-button">
+            ⌂ Home
+          </Link>
         </div>
 
         <div className="product-details-image">
-          <img
-            src={product.image}
-            alt={product.name}
-          />
+          {product.image ? (
+            <img
+              src={product.image}
+              alt={product.name}
+            />
+          ) : (
+            <div className="product-image-unavailable">
+              Artwork image unavailable
+            </div>
+          )}
         </div>
 
         <div className="product-details-content">
-
           <div className="product-information">
-
             <h1>{product.name}</h1>
 
             <p className="product-category">
-              {product.category}
+              {categoryLabel[product.category] || product.category}
             </p>
 
             <h2 className="product-price">
-              ${product.price}
+              {formatCurrency(product.price, product.currency)}
             </h2>
 
             <p className="product-description">
               {product.description}
             </p>
 
-            <div className="product-actions">
+            {product.type === "PHYSICAL" && (
+              <p className="product-stock">
+                {isOutOfStock
+                  ? "Out of Stock"
+                  : `${product.stockQuantity} available`}
+              </p>
+            )}
 
+            <div className="product-actions">
               <button
                 className={`product-favourite ${
                   isFavourite ? "active" : ""
                 }`}
                 onClick={toggleWishlist}
                 aria-label="Toggle favourite"
+                type="button"
               >
                 <Heart
                   size={30}
@@ -262,8 +314,11 @@ const handleAddToCart = () => {
                 className="add-to-cart-button"
                 type="button"
                 onClick={handleAddToCart}
+                disabled={isOutOfStock}
               >
-                {addedToCart ? (
+                {isOutOfStock ? (
+                  "Out of Stock"
+                ) : addedToCart ? (
                   "Added to Cart ✓"
                 ) : (
                   <>
@@ -272,8 +327,13 @@ const handleAddToCart = () => {
                   </>
                 )}
               </button>
-
             </div>
+
+            {cartError && (
+              <div className="cart-confirmation">
+                {cartError}
+              </div>
+            )}
 
             {addedToCart && (
               <div className="cart-confirmation">
@@ -287,13 +347,9 @@ const handleAddToCart = () => {
                 </button>
               </div>
             )}
-
           </div>
-
         </div>
-
       </section>
-
     </main>
   );
 }

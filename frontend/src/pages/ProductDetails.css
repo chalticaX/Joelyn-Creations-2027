@@ -138,3 +138,19 @@
     font-size: 23px;
   }
 }
+
+product-image-unavailable {
+  width: 100%;
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eee9f1;
+  color: #777;
+}
+
+.product-stock {
+  margin-top: 12px;
+  font-size: 14px;
+  color: #555;
+}

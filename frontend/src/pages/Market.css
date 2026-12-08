@@ -90,3 +90,33 @@
     font-size: 11px;
   }
 }
+.market-message {
+  width: 100%;
+  padding: 60px 20px;
+  text-align: center;
+  font-size: 16px;
+  color: #444;
+}
+
+.market-message button {
+  margin-top: 15px;
+  padding: 10px 22px;
+  border: none;
+  border-radius: 6px;
+  background: #68458b;
+  color: white;
+  cursor: pointer;
+}
+
+.market-image-placeholder {
+  width: 100%;
+  height: 100%;
+  min-height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eee9f1;
+  color: #777;
+  font-size: 13px;
+  text-align: center;
+}
