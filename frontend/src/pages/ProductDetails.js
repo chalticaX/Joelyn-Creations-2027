@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { Heart, ShoppingCart } from "lucide-react";
-import api from "../services/api";
+import api, {getImageUrl} from "../services/api";
 import "./ProductDetails.css";
 
 function ProductDetails() {
@@ -41,7 +41,9 @@ function ProductDetails() {
           throw new Error("Product not found.");
         }
 
-        const image = fetchedProduct.images?.[0]?.imageUrl || "";
+        const image = getImageUrl(
+  fetchedProduct.images?.[0]?.imageUrl || ""
+);
 
         setProduct({
           ...fetchedProduct,

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import api from "../services/api";
+import api, {getImageUrl} from "../services/api";
 import "./Market.css";
 
 function Market() {
@@ -96,7 +96,7 @@ function Market() {
                 <div className="market-product-image">
                   {product.images?.[0]?.imageUrl ? (
                     <img
-                      src={product.images[0].imageUrl}
+                      src={getImageUrl(product.images[0].imageUrl)}
                       alt={
                         product.images[0].altText || product.name
                       }

@@ -204,38 +204,16 @@
 
 .about-section {
   display: grid;
-  grid-template-columns: 44% 56%;
+
   width: 100%;
   min-height: 350px;
   background: #f6b8df;
-}
-
-.about-sidebar {
-  background: #f6b8df;
-  padding: 40px 20px;
-}
-
-.about-sidebar a,
-.art-prints-sidebar a {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  width: 100%;
-  background: #fff9f3;
-  border-radius: 30px;
-  padding: 8px 12px;
-  color: #9278a7;
-  text-decoration: none;
-  font-size: 16px;
-  box-sizing: border-box;
 }
 
 .about-artwork {
   padding: 25px 12px;
   display: flex;
   justify-content: center;
-  align-items: flex-start;
-  min-width: 0;
 }
 
 .about-content {
@@ -280,19 +258,6 @@
   font-size: 14px;
 }
 
-.art-prints-section {
-  display: grid;
-  grid-template-columns: 44% 56%;
-  width: 100%;
-  min-height: 500px;
-  background: #f6b8df;
-}
-
-.art-prints-sidebar {
-  background: #f6b8df;
-  padding: 40px 20px;
-}
-
 .art-prints-artwork {
     background-image:
     radial-gradient(
@@ -318,12 +283,33 @@
   min-width: 0;
 }
 
+
+.art-prints-sidebar {
+  background: #f6b8df;
+  padding: 40px 20px;
+}
+
+.art-prints-sidebar a {
+      display: flex;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+    background: #fff9f3;
+    border-radius: 30px;
+    padding: 8px 12px;
+    color: #9278a7;
+    text-decoration: none;
+    font-size: 16px;
+    box-sizing: border-box;
+}
+
+
 .art-prints-grid {
   width: 100%;
   max-width: 650px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 25px;
+  gap: 15px;
 }
 
 .art-print-card {
@@ -367,7 +353,6 @@
 
 .digital-downloads-section {
   display: grid;
-  grid-template-columns: 44% 56%;
   width: 100%;
   min-height: 500px;
   background: #f6b8df;
@@ -449,7 +434,7 @@
 
 .paintings-section {
   display: grid;
-  grid-template-columns: 44% 56%;
+
   width: 100%;
   min-height: 500px;
   background: #f6b8df;
@@ -532,7 +517,6 @@
 
 .contact-section {
   display: grid;
-  grid-template-columns: 44% 56%;
   width: 100%;
   min-height: 550px;
   background: #f6b8df;

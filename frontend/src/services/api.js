@@ -8,4 +8,16 @@ const api = axios.create({
   },
 });
 
+export const getImageUrl = (imageUrl) => {
+  if (!imageUrl) return "";
+
+  if (/^https?:\/\//i.test(imageUrl)) {
+    return imageUrl;
+  }
+
+  const backendOrigin = new URL(api.defaults.baseURL).origin;
+
+  return new URL(imageUrl, backendOrigin).toString();
+};
+
 export default api;

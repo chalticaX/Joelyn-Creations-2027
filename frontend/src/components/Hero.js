@@ -251,14 +251,6 @@ function Hero() {
         </aside>
 
         <section className="about-section scroll-reveal" id="about">
-
-          <div className="about-sidebar">
-            <a href="#about">
-              <span className="sidebar-indicator"></span>
-              About Us
-            </a>
-          </div>
-
           <div className="about-artwork"  style={{
     backgroundImage: "url('/hero.png')",
     backgroundSize: "cover",
