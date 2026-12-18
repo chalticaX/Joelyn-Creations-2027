@@ -28,8 +28,19 @@ app.use(
 
 app.use(helmet());
 
+const allowedOrigins = [
+  "http://localhost:3000",
+  "https://joelyn-creations.timothy-2k21.workers.dev",
+];
+
 app.use(cors({
-  origin: "http://localhost:3000",
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    return callback(new Error("Not allowed by CORS"));
+  },
   credentials: true,
 }));
 
